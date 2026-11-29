@@ -10,6 +10,20 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
     <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
+    <!-- Permissions imply these features as required. They are optional:
+         location can be typed, camera is only for a profile photo, and
+         tablets without GPS, a camera, or a phone radio must still install. -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <!-- A library requests ACCESS_WIFI_STATE, which Play treats as requiring
+         Wi-Fi hardware. Mobile data is enough for this app. -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <!-- Location — used for service address / nearby providers (runtime request) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

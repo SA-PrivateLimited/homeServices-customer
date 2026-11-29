@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Linking, StyleSheet, Text, View} from 'react-native';
 import {Button} from 'sapvt-ltd-app-packages';
 import {exchangeContextHandoff} from '../services/partnerHandoff';
 import {setSession} from '../services/session';
