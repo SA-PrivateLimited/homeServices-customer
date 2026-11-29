@@ -27,10 +27,9 @@ class MainActivity : ReactActivity() {
     activityRef = WeakReference(this)
     val splashScreen = installSplashScreen()
     splashScreen.setKeepOnScreenCondition { keepOnScreen }
-    // react-native-screens 3.35.0 has no RNScreensFragmentFactory. Its
-    // ScreenFragment empty constructor throws if Android restores fragments
-    // after process death (Play crash at this onCreate). Passing null skips
-    // restoration. The launch Intent is unchanged, so deep links still work.
+    // ScreenFragment's empty constructor throws if Android restores fragments
+    // after process death. Passing null skips restoration. The launch Intent
+    // is unchanged, so deep links still work.
     // https://github.com/software-mansion/react-native-screens/issues/17#issuecomment-424704067
     super.onCreate(null)
     if (Build.VERSION.SDK_INT >= 35) {
@@ -75,12 +74,8 @@ class MainActivity : ReactActivity() {
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
-        override fun createRootView(): ReactRootView {
-          return super.createRootView().apply { setBackgroundColor(SPLASH_SKY) }
-        }
-
-        override fun createRootView(bundle: Bundle?): ReactRootView {
-          return super.createRootView(bundle).apply { setBackgroundColor(SPLASH_SKY) }
+        override fun createRootView(): ReactRootView? {
+          return super.createRootView()?.apply { setBackgroundColor(SPLASH_SKY) }
         }
       }
 

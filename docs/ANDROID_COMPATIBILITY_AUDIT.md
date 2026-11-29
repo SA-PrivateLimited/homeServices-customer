@@ -2,6 +2,28 @@
 
 Package `com.akansho.customer`. Audit date 29 Nov 2026. This build was not uploaded to Google Play.
 
+## Current build (16 KB launch passes)
+
+React Native is **0.77.3** (React 18.3.1). That is the first stable line whose published Hermes and React Android binaries are aligned for 16 KB pages. The app stays on the old architecture (`newArchEnabled` false). Gradle is 8.10.2. The React Native plugin catalog supplies Android Gradle Plugin 8.7.2 and Kotlin 2.0.21. NDK for locally compiled code is 27.1.12297006. `minSdk` 24, `compileSdk` and `targetSdk` 36.
+
+Native libraries that no longer compiled against 0.77 were moved to versions that do, and that keep the Android 11 `removeLast` fix:
+
+- `react-native-screens` 4.10.0. Its `ScreenStack` already uses `removeAt(lastIndex)` instead of `ArrayList.removeLast()`.
+- `react-native-safe-area-context` 5.1.0
+- `react-native-svg` 15.11.2
+- `@react-native-community/cli` 15.0.1, required by the 0.77 release bundle task
+
+| Check | Result |
+|---|---|
+| versionName / versionCode | 1.0.11 / 14 |
+| ELF alignment | Pass. Every arm64-v8a and x86_64 `.so` in the release APK has `PT_LOAD` alignment of at least 16384. 20 libraries, 0 failures. |
+| Zip alignment | Pass. `zipalign -c -P 16 -v 4` on the release APK. |
+| 16 KB launch | Pass. Emulator `Medium_Phone_API_36.1`, API 36, `getconf PAGE_SIZE` 16384. `pageSizeCompat=0`. Two cold starts left `com.akansho.customer` running. Logcat showed `Running "HomeServices"`. No `FATAL`, `InflateException`, or `removeLast`. |
+| Android 11 | Pass. Emulator `Api30_compat`, SDK 30, `PAGE_SIZE` 4096. Two cold starts stayed up. JavaScript started. No splash `InflateException` and no `removeLast`. |
+| Uploaded | No |
+
+Sections below record the earlier React Native 0.73.2 investigation. The release table in section G describes that earlier build. This section is the one to ship.
+
 ## A. Original findings
 
 Play Console, production release 1.0.8 (version code 11), reported:
@@ -207,4 +229,4 @@ The same ELF and zip result applies to all four ABIs. 236 copies (59 × 4) were 
 | 4 KB launch | Pass for cold start on API 35. |
 | Uploaded | No |
 
-Do not ship this AAB as the 16 KB fix. It does remove the startup fragment crash on 4 KB devices, the unused Pdfium/Conceal libraries, and the hardware features that were excluding phones and tablets. The remaining blocker for Play's 16 KB requirement is an upgrade of React Native to a release that publishes 16 KB-aligned Hermes and React binaries (0.77 or newer), then a repeat of this ELF check and the 16 KB emulator launch.
+The table above is the React Native 0.73.2 build (1.0.10 / 13). It is not the build to ship. The 16 KB launch is fixed on 1.0.11 / 14, recorded at the top of this file.
