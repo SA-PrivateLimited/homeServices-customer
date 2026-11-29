@@ -1,11 +1,16 @@
 package com.homeservices.customer
 
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageView
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.ReactRootView
@@ -22,7 +27,24 @@ class MainActivity : ReactActivity() {
     activityRef = WeakReference(this)
     val splashScreen = installSplashScreen()
     splashScreen.setKeepOnScreenCondition { keepOnScreen }
-    super.onCreate(savedInstanceState)
+    // react-native-screens 3.35.0 has no RNScreensFragmentFactory. Its
+    // ScreenFragment empty constructor throws if Android restores fragments
+    // after process death (Play crash at this onCreate). Passing null skips
+    // restoration. The launch Intent is unchanged, so deep links still work.
+    // https://github.com/software-mansion/react-native-screens/issues/17#issuecomment-424704067
+    super.onCreate(null)
+    if (Build.VERSION.SDK_INT >= 35) {
+      // Android 15 forces edge-to-edge for targetSdk 35+. Opt in explicitly and
+      // lift the React root by the keyboard height. System-bar insets stay with
+      // SafeAreaView so older releases keep their existing padding.
+      WindowCompat.setDecorFitsSystemWindows(window, false)
+      val content = findViewById<View>(android.R.id.content)
+      ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+        val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+        view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, ime.bottom)
+        insets
+      }
+    }
     splashScreen.setOnExitAnimationListener { splashView ->
       splashView.remove()
     }
